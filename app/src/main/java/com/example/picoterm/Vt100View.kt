@@ -5,8 +5,10 @@ import android.graphics.*
 import android.view.View
 
 class Vt100View(context: Context, private val reply: (String) -> Unit) : View(context) {
-    private val cols = 80
-    private val rows = 24
+    var cols = 80
+        private set
+    var rows = 40
+        private set
     private data class Cell(val ch: Char = ' ', val fg: Int = 7, val bg: Int = 0,
                             val underline: Boolean = false)
     private fun blankRow() = Array(cols) { Cell() }
@@ -30,6 +32,19 @@ class Vt100View(context: Context, private val reply: (String) -> Unit) : View(co
         Color.GRAY, Color.RED, Color.GREEN, Color.YELLOW,
         Color.BLUE, Color.MAGENTA, Color.CYAN, Color.WHITE)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.MONOSPACE }
+
+    // Changing the size clears the screen
+    fun resize(newCols: Int, newRows: Int) {
+        cols = newCols.coerceIn(20, 200)
+        rows = newRows.coerceIn(5, 100)
+        screen.clear()
+        repeat(rows) { screen.add(blankRow()) }
+        x = 0; y = 0; top = 0; bottom = rows - 1
+        wrap = false
+        saved = 0 to 0
+        requestLayout()
+        invalidate()
+    }
 
     fun feed(data: String) {
         data.forEach { put(it) }
